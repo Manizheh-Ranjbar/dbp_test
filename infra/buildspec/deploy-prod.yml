@@ -1,0 +1,19 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - npm install -g aws-cdk
+      - cd infra
+      - pip install -r requirements.txt
+
+  pre_build:
+    commands:
+      - aws sts get-caller-identity
+      - cdk synth -c env=prod
+
+  build:
+    commands:
+      - cdk deploy --all -c env=prod --require-approval never

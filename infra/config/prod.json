@@ -1,0 +1,25 @@
+{
+    "project_name": "dbp",
+    "environment": "prod",
+    "account": "430442692195",
+    "region": "ap-southeast-2",
+  
+    "frontend": {
+      "domain_name": "",
+      "bucket_removal_policy_destroy": false
+    },
+  
+    "api": {
+      "lambda_memory_mb": 512,
+      "lambda_timeout_seconds": 30
+    },
+    "github": {
+      "owner": "Manizheh-Ranjbar",
+      "repo": "dbp_test",
+      "branch": "main",
+      "connection_arn": "arn:aws:codeconnections:ap-southeast-2:430442692195:connection/9662d4be-be60-4858-8e15-6f857a52ac82"
+    }
+
+  }
+
+ 

@@ -1,0 +1,58 @@
+name: Deploy Dev
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - "infra/**"
+      - "frontend/**"
+      - ".github/workflows/deploy-dev.yml"
+
+jobs:
+  deploy-dev:
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: read
+
+    env:
+      DEPLOY_ENV: dev
+      AWS_REGION: ap-southeast-2
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install AWS CDK CLI
+        run: npm install -g aws-cdk
+
+      - name: Install Python dependencies
+        working-directory: infra
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_GITHUB_ROLE_DEV }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: CDK Bootstrap check
+        working-directory: infra
+        run: cdk bootstrap aws://${{ secrets.AWS_ACCOUNT_ID }}/${{ env.AWS_REGION }}
+
+      - name: CDK Synth
+        working-directory: infra
+        run: cdk synth -c env=${{ env.DEPLOY_ENV }}
+
+      - name: CDK Deploy
+        working-directory: infra
+        run: cdk deploy --all -c env=${{ env.DEPLOY_ENV }} --require-approval never
